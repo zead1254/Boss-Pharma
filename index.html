@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Boss Pharma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Load Babel for in-browser transpilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8fafc;
+      }
+      .arabic-text {
+        font-family: 'Cairo', sans-serif;
+      }
+      /* Custom scrollbar for better aesthetics */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #dc2626; 
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #b91c1c; 
+      }
+    </style>
+
+    <!-- Precise Import Map to fix version conflicts -->
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.2.0",
+    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.344.0?deps=react@18.2.0",
+    "framer-motion": "https://esm.sh/framer-motion@10.16.16?deps=react@18.2.0,react-dom@18.2.0",
+    "canvas-confetti": "https://esm.sh/canvas-confetti@1.9.2",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.1/",
+    "react/": "https://esm.sh/react@^19.2.1/"
+  }
+}
+</script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+      import React, { useState, useEffect, useRef } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { AnimatePresence, motion } from 'framer-motion';
+      import confetti from 'canvas-confetti';
+      import { Play, RotateCcw, Award, CheckCircle, XCircle, Clock, HeartPulse, GraduationCap, Code, ArrowRight } from 'lucide-react';
+
+      // --- Data Definitions ---
+      
+      const SECTIONS = [
+        { id: 1, title: "Section 1: Intro to Pharmacology", description: "Pharmacokinetics, Dynamics, and Drug Basics" },
+        { id: 2, title: "Section 2: Therapeutic Index", description: "Safety Margins, TI Calculations, and Toxicity" },
+        { id: 3, title: "Section 3: Prescriptions (RX)", description: "Abbreviations, Legalities, and Error Prevention" },
+        { id: 4, title: "Section 4: Drug Dosage Forms", description: "Tablets, Injections, Topicals, and Delivery Systems" },
+        { id: 5, title: "Section 5: Antimicrobial Stewardship", description: "Resistance, Guidelines, and Rational Use" },
+        { id: 6, title: "Section 6: Antibiotics in Dentistry", description: "Indications, Prophylaxis, and Specific Agents" },
+        { id: 7, title: "Section 7: Guidelines for Systemic Antibiotics", description: "Clinical Protocols and Safety Profiles" },
+      ];
+
+      const MOTIVATIONAL_QUOTES = [
+        "أحسنت! إجابة رائعة يا دكتور.",
+        "ما شاء الله، مستوى متميز!",
+        "استمر في هذا الأداء الرائع.",
+        "ممتاز! أنت في طريقك لتكون الأفضل.",
+        "إجابة صحيحة، الله ينور!",
+        "بداية موفقة وذكاء حاد.",
+        "عمل رائع، استمر في التألق.",
+        "أنت فخر للمجال الطبي!",
+        "تركيز ممتاز وإجابة دقيقة.",
+        "برافو! إجابة تدل على فهم عميق."
+      ];
+
+      const QUESTIONS = [
+        // --- Section 1 ---
+        { id: 1, sectionId: 1, question: "What is pharmacology primarily concerned with?", options: ["The economic distribution of drugs", "The legal regulation of pharmaceuticals", "The effects of drugs on living systems", "The chemical synthesis of new drugs"], correctAnswer: "The effects of drugs on living systems", explanation: "Pharmacology studies drug actions, mechanisms, side effects, and therapeutic uses in biological systems." },
+        { id: 2, sectionId: 1, question: "Which branch of pharmacology studies 'what the body does to the drug'?", options: ["Pharmacodynamics", "Pharmacokinetics", "Pharmacotherapeutics", "Toxicology"], correctAnswer: "Pharmacokinetics", explanation: "Pharmacokinetics covers absorption, distribution, metabolism, and excretion of drugs." },
+        { id: 3, sectionId: 1, question: "Pharmacodynamics is the study of:", options: ["How drugs are absorbed", "How drugs are metabolized", "What drugs do to the body and their mechanisms", "Drug toxicity only"], correctAnswer: "What drugs do to the body and their mechanisms", explanation: "Pharmacodynamics focuses on drug effects, receptor interactions, and biochemical changes." },
+        { id: 4, sectionId: 1, question: "True or False: Bound drug molecules in plasma are pharmacologically active.", options: ["True", "False"], correctAnswer: "False", explanation: "Only free (unbound) drug molecules are active. Bound drugs are inactive and serve as a reservoir." },
+        { id: 5, sectionId: 1, question: "The main site of drug metabolism in the body is the:", options: ["Kidney", "Liver", "Lung", "Stomach"], correctAnswer: "Liver", explanation: "The liver is the primary organ for drug biotransformation through enzymatic processes." },
+        { id: 6, sectionId: 1, question: "Bioavailability refers to:", options: ["The total amount of drug administered", "The fraction of drug that reaches systemic circulation unchanged", "The rate of drug excretion", "The drug's binding to plasma proteins"], correctAnswer: "The fraction of drug that reaches systemic circulation unchanged", explanation: "Bioavailability measures how much and how quickly a drug enters circulation after administration." },
+        { id: 7, sectionId: 1, question: "Which of the following is NOT a pharmacokinetic process?", options: ["Absorption", "Distribution", "Receptor binding", "Metabolism"], correctAnswer: "Receptor binding", explanation: "Receptor binding is a pharmacodynamic process." },
+        { id: 8, sectionId: 1, question: "A drug that activates a receptor and mimics the natural ligand is called a(n):", options: ["Antagonist", "Agonist", "Partial agonist", "Inverse agonist"], correctAnswer: "Agonist", explanation: "Agonists bind and activate receptors, producing a biological response." },
+        { id: 9, sectionId: 1, question: "True or False: Down-regulation of receptors can occur with prolonged agonist exposure.", options: ["True", "False"], correctAnswer: "True", explanation: "Continuous agonist stimulation can lead to a decrease in receptor number, reducing drug response." },
+        { id: 10, sectionId: 1, question: "An antagonist drug:", options: ["Activates receptors fully", "Binds receptors without activation and blocks agonists", "Partially activates receptors", "Enhances receptor sensitivity"], correctAnswer: "Binds receptors without activation and blocks agonists", explanation: "Antagonists occupy receptors but do not activate them, preventing agonist binding." },
+        { id: 11, sectionId: 1, question: "Partial agonists:", options: ["Have both agonist and antagonist properties", "Always produce maximal response", "Are irreversible antagonists", "Only work in high doses"], correctAnswer: "Have both agonist and antagonist properties", explanation: "Partial agonists activate receptors submaximally and can block full agonists." },
+        { id: 12, sectionId: 1, question: "Which of the following is a goal of drug therapy?", options: ["Cure", "Suppression", "Prevention", "All of the above"], correctAnswer: "All of the above", explanation: "Drugs can be used to cure, suppress symptoms, or prevent diseases." },
+        { id: 13, sectionId: 1, question: "True or False: Drugs used for suppression aim to eliminate the disease completely.", options: ["True", "False"], correctAnswer: "False", explanation: "Suppression controls symptoms or disease progression without achieving a cure." },
+        { id: 14, sectionId: 1, question: "Primary prevention with drugs includes:", options: ["Treating an existing infection", "Vaccination in healthy individuals", "Using aspirin after a heart attack", "Lowering cholesterol in atherosclerosis"], correctAnswer: "Vaccination in healthy individuals", explanation: "Primary prevention prevents disease occurrence in healthy persons." },
+        { id: 15, sectionId: 1, question: "Secondary prevention aims to:", options: ["Prevent disease in healthy people", "Reduce risk factors in patients with existing disease", "Cure acute infections", "Suppress symptoms only"], correctAnswer: "Reduce risk factors in patients with existing disease", explanation: "Secondary prevention slows progression or prevents recurrence in diagnosed patients." },
+        { id: 16, sectionId: 1, question: "Which plasma protein is the major binding protein for drugs?", options: ["Globulin", "Albumin", "Fibrinogen", "Hemoglobin"], correctAnswer: "Albumin", explanation: "Albumin is the primary binding protein, acting as a drug reservoir in plasma." },
+        { id: 17, sectionId: 1, question: "True or False: Metabolism always inactivates drugs.", options: ["True", "False"], correctAnswer: "False", explanation: "Metabolism can activate prodrugs or produce active metabolites." },
+        { id: 18, sectionId: 1, question: "The term 'excipients' refers to:", options: ["Active drug ingredients", "Non-therapeutic additives in medicines", "Drug metabolites", "Plasma binding proteins"], correctAnswer: "Non-therapeutic additives in medicines", explanation: "Excipients are inactive substances used as carriers or stabilizers in drug formulations." },
+        { id: 19, sectionId: 1, question: "Which of the following is NOT a drug target?", options: ["Ion channels", "Enzymes", "DNA replication machinery", "Carrier molecules"], correctAnswer: "DNA replication machinery", explanation: "While some drugs affect DNA, the primary targets are receptors, enzymes, ion channels, and carriers." },
+        { id: 20, sectionId: 1, question: "True or False: Tachyphylaxis is the loss of drug efficacy due to receptor down-regulation.", options: ["True", "False"], correctAnswer: "True", explanation: "Tachyphylaxis refers to rapid tolerance, often due to receptor desensitization or down-regulation." },
+        { id: 21, sectionId: 1, question: "Which route of administration bypasses first-pass metabolism?", options: ["Oral", "Sublingual", "Rectal", "Both b and c"], correctAnswer: "Both b and c", explanation: "Sublingual and rectal routes partially avoid hepatic first-pass metabolism." },
+        { id: 22, sectionId: 1, question: "The process of drug movement from site of administration to blood is called:", options: ["Distribution", "Metabolism", "Absorption", "Excretion"], correctAnswer: "Absorption", explanation: "Absorption transfers the drug into systemic circulation." },
+        { id: 23, sectionId: 1, question: "True or False: Pharmacodynamics includes studying drug-drug interactions.", options: ["True", "False"], correctAnswer: "True", explanation: "Pharmacodynamics covers interactions at receptor or effector levels." },
+        { id: 24, sectionId: 1, question: "A drug that blocks an enzyme without altering its function is a(n):", options: ["Agonist", "Competitive inhibitor", "Non-competitive inhibitor", "Partial agonist"], correctAnswer: "Competitive inhibitor", explanation: "Competitive inhibitors bind enzyme active sites, blocking substrate binding." },
+        { id: 25, sectionId: 1, question: "The term 'therapeutic effect' refers to:", options: ["Side effects", "Intended beneficial effect", "Toxic effect", "Placebo effect"], correctAnswer: "Intended beneficial effect", explanation: "Therapeutic effect is the desired clinical outcome of drug treatment." },
+        { id: 26, sectionId: 1, question: "True or False: All drugs act through specific receptors.", options: ["True", "False"], correctAnswer: "False", explanation: "Some drugs act via non-receptor mechanisms (e.g., antacids, osmotic diuretics)." },
+        { id: 27, sectionId: 1, question: "Which factor does NOT affect drug absorption?", options: ["Blood flow at site", "Drug solubility", "Plasma protein binding", "pH at absorption site"], correctAnswer: "Plasma protein binding", explanation: "Plasma binding affects distribution, not absorption." },
+        { id: 28, sectionId: 1, question: "Drugs are eliminated from the body mainly through:", options: ["Kidney", "Liver", "Lungs", "Skin"], correctAnswer: "Kidney", explanation: "Renal excretion is the primary route for most drugs and metabolites." },
+        { id: 29, sectionId: 1, question: "True or False: Metabolism always increases drug polarity to enhance excretion.", options: ["True", "False"], correctAnswer: "True", explanation: "Metabolism generally converts drugs to more polar compounds for easier renal excretion." },
+        { id: 30, sectionId: 1, question: "The study of adverse drug effects is part of:", options: ["Pharmacokinetics", "Pharmacodynamics", "Toxicology", "Pharmacogenetics"], correctAnswer: "Toxicology", explanation: "Toxicology focuses on harmful effects of chemicals, including drugs." },
+
+        // --- Section 2 ---
+        { id: 31, sectionId: 2, question: "The Therapeutic Index (TI) is defined as:", options: ["ED50 / TD50", "TD50 / ED50", "LD50 / ED50 in animals", "Both b and c"], correctAnswer: "Both b and c", explanation: "TI = TD50/ED50 in humans, and LD50/ED50 in animals, indicating drug safety margin." },
+        { id: 32, sectionId: 2, question: "A drug with a high Therapeutic Index is considered:", options: ["More toxic", "Less safe", "Safer", "Narrow spectrum"], correctAnswer: "Safer", explanation: "High TI means a wider margin between effective and toxic doses." },
+        { id: 33, sectionId: 2, question: "True or False: TI is calculated using ED90 and TD10 values.", options: ["True", "False"], correctAnswer: "False", explanation: "TI uses ED50 and TD50 (or LD50) values, representing median doses." },
+        { id: 34, sectionId: 2, question: "The term 'Therapeutic Window' refers to:", options: ["The time of day a drug should be taken", "The range of doses producing therapeutic effect without toxicity", "The period a drug is effective", "The drug's half-life"], correctAnswer: "The range of doses producing therapeutic effect without toxicity", explanation: "It is the dose range between minimal effective concentration and minimal toxic concentration." },
+        { id: 35, sectionId: 2, question: "Which drug is known to have a narrow therapeutic window?", options: ["Penicillin", "Digoxin", "Paracetamol", "Ibuprofen"], correctAnswer: "Digoxin", explanation: "Digoxin has a narrow window, requiring close monitoring to avoid toxicity." },
+        { id: 36, sectionId: 2, question: "True or False: A narrow therapeutic window indicates a high TI value.", options: ["True", "False"], correctAnswer: "False", explanation: "Narrow window means low TI (small safety margin)." },
+        { id: 37, sectionId: 2, question: "If TD50 = 200 mg and ED50 = 50 mg, the TI is:", options: ["4", "0.25", "150", "250"], correctAnswer: "4", explanation: "TI = TD50/ED50 = 200/50 = 4." },
+        { id: 38, sectionId: 2, question: "Which of the following is NOT a factor considered in therapeutic drug monitoring?", options: ["Drug's therapeutic window", "Patient's age", "Drug's color", "Renal function"], correctAnswer: "Drug's color", explanation: "Color is irrelevant; monitoring depends on pharmacokinetics, toxicity risk, and patient factors." },
+        { id: 39, sectionId: 2, question: "True or False: Drugs with narrow therapeutic windows often require plasma concentration monitoring.", options: ["True", "False"], correctAnswer: "True", explanation: "To avoid toxicity or subtherapeutic levels, plasma levels are monitored closely." },
+        { id: 40, sectionId: 2, question: "The 'minimum toxic dose' is the dose that:", options: ["Produces therapeutic effect in 50% of patients", "Causes toxicity in 50% of patients", "Causes toxicity in 1% of patients", "Is lethal in 50% of animals"], correctAnswer: "Causes toxicity in 50% of patients", explanation: "TD50 is the dose causing toxicity in half the population." },
+        { id: 41, sectionId: 2, question: "If a drug's TI is 2, it means:", options: ["It is very safe", "Toxic dose is twice the effective dose", "Effective dose is twice the toxic dose", "It has no toxicity"], correctAnswer: "Toxic dose is twice the effective dose", explanation: "TI = TD50/ED50 = 2 → TD50 is double ED50, indicating low safety margin." },
+        { id: 42, sectionId: 2, question: "True or False: TI is only applicable to antibiotics.", options: ["True", "False"], correctAnswer: "False", explanation: "TI applies to all drugs where toxicity and efficacy can be quantified." },
+        { id: 43, sectionId: 2, question: "Which of these drugs typically has a wide therapeutic window?", options: ["Lithium", "Warfarin", "Theophylline", "Amoxicillin"], correctAnswer: "Amoxicillin", explanation: "Amoxicillin has a wide margin of safety compared to drugs like lithium, warfarin, or theophylline." },
+        { id: 44, sectionId: 2, question: "The 'safety margin' of a drug is related to:", options: ["Its cost", "Its TI value", "Its shelf life", "Its absorption rate"], correctAnswer: "Its TI value", explanation: "Safety margin is another term describing the TI or therapeutic ratio." },
+        { id: 45, sectionId: 2, question: "True or False: LD50 is used in human TI calculations.", options: ["True", "False"], correctAnswer: "False", explanation: "LD50 is used in animal studies; TD50 is used for humans." },
+        { id: 46, sectionId: 2, question: "Which parameter represents the dose effective in 50% of the population?", options: ["TD50", "ED50", "LD50", "IC50"], correctAnswer: "ED50", explanation: "ED50 = median effective dose." },
+        { id: 47, sectionId: 2, question: "A drug with TI = 10 is safer than a drug with TI = 3.", options: ["True", "False"], correctAnswer: "True", explanation: "Higher TI indicates greater safety margin." },
+        { id: 48, sectionId: 2, question: "Therapeutic drug monitoring is LEAST important for:", options: ["Vancomycin", "Digoxin", "Amoxicillin", "Phenytoin"], correctAnswer: "Amoxicillin", explanation: "Amoxicillin has a wide window and is usually dosed without routine plasma monitoring." },
+        { id: 49, sectionId: 2, question: "True or False: The therapeutic window is the same as the drug's half-life.", options: ["True", "False"], correctAnswer: "False", explanation: "Therapeutic window refers to dose/concentration range, not elimination time." },
+        { id: 50, sectionId: 2, question: "If ED50 = 10 mg and TD50 = 100 mg, the TI is:", options: ["0.1", "10", "90", "110"], correctAnswer: "10", explanation: "TI = 100/10 = 10." },
+        { id: 51, sectionId: 2, question: "Which drug requires careful monitoring due to its narrow therapeutic index?", options: ["Penicillin V", "Lithium", "Metronidazole", "Cephalexin"], correctAnswer: "Lithium", explanation: "Lithium has a narrow TI, necessitating serum level checks to avoid toxicity." },
+        { id: 52, sectionId: 2, question: "True or False: TI can be used to compare safety between different drugs.", options: ["True", "False"], correctAnswer: "True", explanation: "TI provides a quantitative measure for comparing relative safety margins." },
+        { id: 53, sectionId: 2, question: "The 'toxic dose' in TI refers to:", options: ["The dose causing mild side effects", "The dose causing serious adverse effects", "The lethal dose", "The dose causing therapeutic failure"], correctAnswer: "The dose causing serious adverse effects", explanation: "TD50 is the dose producing toxicity in 50% of subjects." },
+        { id: 54, sectionId: 2, question: "Which factor does NOT influence a drug's therapeutic window?", options: ["Pharmacokinetics", "Pharmacodynamics", "Patient compliance", "Drug color"], correctAnswer: "Drug color", explanation: "Color does not affect therapeutic range." },
+        { id: 55, sectionId: 2, question: "True or False: A drug with a narrow therapeutic window is easier to dose.", options: ["True", "False"], correctAnswer: "False", explanation: "Narrow window makes dosing challenging due to risk of toxicity or undertreatment." },
+        { id: 56, sectionId: 2, question: "The term 'therapeutic ratio' is synonymous with:", options: ["Bioavailability", "Therapeutic index", "Half-life", "Volume of distribution"], correctAnswer: "Therapeutic index", explanation: "Both terms refer to TD50/ED50." },
+        { id: 57, sectionId: 2, question: "In animals, TI is calculated as:", options: ["ED50 / LD50", "LD50 / ED50", "TD50 / ED50", "ED50 / TD50"], correctAnswer: "LD50 / ED50", explanation: "In animal studies, lethality (LD50) is often used as the toxic endpoint." },
+        { id: 58, sectionId: 2, question: "True or False: Drugs with high TI rarely cause adverse effects.", options: ["True", "False"], correctAnswer: "False", explanation: "High TI means wider safety margin, but adverse effects can still occur depending on dose and patient factors." },
+        { id: 59, sectionId: 2, question: "Which of the following increases the risk of toxicity with narrow-window drugs?", options: ["Renal impairment", "Increased metabolism", "High protein binding", "Low absorption"], correctAnswer: "Renal impairment", explanation: "Reduced excretion can lead to drug accumulation and toxicity." },
+        { id: 60, sectionId: 2, question: "True or False: The therapeutic window is fixed for a drug and does not vary between patients.", options: ["True", "False"], correctAnswer: "False", explanation: "Therapeutic window can vary due to age, genetics, organ function, and drug interactions." },
+
+        // --- Section 3 ---
+        { id: 61, sectionId: 3, question: "A prescription is defined as:", options: ["A request from a pharmacist to a patient", "An order from a practitioner to a pharmacist for a specific medication", "A drug advertisement", "A patient's self-medication note"], correctAnswer: "An order from a practitioner to a pharmacist for a specific medication", explanation: "A prescription is a legal order from a licensed practitioner to dispense medication." },
+        { id: 62, sectionId: 3, question: "Who is legally authorized to write a prescription?", options: ["Pharmacist", "Nurse", "Dentist", "Medical student"], correctAnswer: "Dentist", explanation: "Dentists, along with physicians and veterinarians, are licensed to prescribe medications within their scope." },
+        { id: 63, sectionId: 3, question: "True or False: Over-the-counter (OTC) drugs always require a prescription.", options: ["True", "False"], correctAnswer: "False", explanation: "OTC drugs can be purchased without a prescription." },
+        { id: 64, sectionId: 3, question: "The 'heading' of a prescription includes:", options: ["Drug name and dose", "Prescriber's name and patient's details", "Instructions for use", "Refill information"], correctAnswer: "Prescriber's name and patient's details", explanation: "Heading contains prescriber/patient identifiers and date." },
+        { id: 65, sectionId: 3, question: "The 'Rx' symbol stands for:", options: ["Recipe", "Take thou", "Treatment", "Both a and b"], correctAnswer: "Both a and b", explanation: "'Rx' is derived from Latin 'recipe,' meaning 'take thou.'" },
+        { id: 66, sectionId: 3, question: "True or False: The 'Sig' in a prescription indicates the drug's side effects.", options: ["True", "False"], correctAnswer: "False", explanation: "'Sig' provides directions for the patient (e.g., dosage, frequency)." },
+        { id: 67, sectionId: 3, question: "Which part of a prescription states the amount to be dispensed?", options: ["Inscription", "Subscription", "Transcription", "Superscription"], correctAnswer: "Subscription", explanation: "Subscription specifies quantity to dispense (e.g., #30 tablets)." },
+        { id: 68, sectionId: 3, question: "The direction 'BID' means:", options: ["Once daily", "Twice daily", "Three times daily", "As needed"], correctAnswer: "Twice daily", explanation: "BID = bis in die (twice a day)." },
+        { id: 69, sectionId: 3, question: "True or False: 'PRN' means 'immediately.'", options: ["True", "False"], correctAnswer: "False", explanation: "PRN = pro re nata (as needed)." },
+        { id: 70, sectionId: 3, question: "Which abbreviation means 'by mouth'?", options: ["IM", "IV", "PO", "SC"], correctAnswer: "PO", explanation: "PO = per os (oral administration)." },
+        { id: 71, sectionId: 3, question: "To prevent medication errors, drug names should be:", options: ["Abbreviated", "Written in full", "Written in code", "Omitted"], correctAnswer: "Written in full", explanation: "Abbreviations can cause confusion; full names improve clarity and safety." },
+        { id: 72, sectionId: 3, question: "True or False: 'U' is an acceptable abbreviation for 'units' in a prescription.", options: ["True", "False"], correctAnswer: "False", explanation: "'U' can be misread as '0'; 'units' should be spelled out." },
+        { id: 73, sectionId: 3, question: "Which practice reduces prescription errors?", options: ["Using trailing zeros (e.g., 5.0 mg)", "Using leading zeros (e.g., 0.5 mg)", "Using vague instructions like 'take as directed'", "Using drug name abbreviations"], correctAnswer: "Using leading zeros (e.g., 0.5 mg)", explanation: "Leading zeros prevent misreading; trailing zeros can cause tenfold errors." },
+        { id: 74, sectionId: 3, question: "The closing part of a prescription includes:", options: ["Drug strength", "Prescriber's signature and refill instructions", "Patient's age", "Drug dosage form"], correctAnswer: "Prescriber's signature and refill instructions", explanation: "Closing includes signature, refills, and substitution instructions." },
+        { id: 75, sectionId: 3, question: "True or False: 'QID' means four times a day.", options: ["True", "False"], correctAnswer: "True", explanation: "QID = quater in die (four times daily)." },
+        { id: 76, sectionId: 3, question: "Which of the following is a common cause of medication errors?", options: ["Clear handwriting", "Using metric units", "Similar drug names", "Spelling out 'units'"], correctAnswer: "Similar drug names", explanation: "Look-alike/sound-alike drug names are a major source of errors." },
+        { id: 77, sectionId: 3, question: "The abbreviation 'AC' means:", options: ["After meals", "Before meals", "At bedtime", "Every morning"], correctAnswer: "Before meals", explanation: "AC = ante cibum (before food)." },
+        { id: 78, sectionId: 3, question: "True or False: 'NPO' means 'nothing by mouth.'", options: ["True", "False"], correctAnswer: "True", explanation: "NPO = nil per os (nothing by mouth)." },
+        { id: 79, sectionId: 3, question: "Which is a correct way to write a dose to avoid error?", options: ["1.0 mg", "1 mg", "0.1 mg", "Both b and c"], correctAnswer: "Both b and c", explanation: "Avoid trailing zeros (1.0 → could be misread as 10); use leading zeros for decimals (<1)." },
+        { id: 80, sectionId: 3, question: "The term 'disp' in a prescription stands for:", options: ["Dispense", "Dispose", "Dispersion", "Dissolve"], correctAnswer: "Dispense", explanation: "'Disp' indicates the quantity to be supplied by the pharmacy." },
+        { id: 81, sectionId: 3, question: "True or False: 'QOD' means every day.", options: ["True", "False"], correctAnswer: "False", explanation: "QOD = every other day." },
+        { id: 82, sectionId: 3, question: "Which of the following should NOT be used in a prescription?", options: ["Standard abbreviations (e.g., BID)", "Ambiguous abbreviations (e.g., 'U' for units)", "Patient's weight", "Drug generic name"], correctAnswer: "Ambiguous abbreviations (e.g., 'U' for units)", explanation: "Ambiguous abbreviations are error-prone and should be avoided." },
+        { id: 83, sectionId: 3, question: "'HS' refers to:", options: ["Half strength", "Bedtime", "Hour of sleep", "Both b and c"], correctAnswer: "Both b and c", explanation: "HS = hora somni (at bedtime)." },
+        { id: 84, sectionId: 3, question: "True or False: A prescription must always be written in ink.", options: ["True", "False"], correctAnswer: "True", explanation: "Ink prevents alteration; legibility is crucial." },
+        { id: 85, sectionId: 3, question: "Which instruction is vague and should be avoided?", options: ["Take 1 tablet daily", "Take as directed", "Apply to affected area twice daily", "Inject 0.5 mL subcutaneously"], correctAnswer: "Take as directed", explanation: "This is non-specific and can lead to patient confusion or dosing errors." },
+        { id: 86, sectionId: 3, question: "The abbreviation 'TID' means:", options: ["Three times daily", "Twice daily", "Once daily", "Four times daily"], correctAnswer: "Three times daily", explanation: "TID = ter in die." },
+        { id: 87, sectionId: 3, question: "True or False: Electronic prescriptions eliminate handwriting errors.", options: ["True", "False"], correctAnswer: "True", explanation: "E-prescriptions reduce errors from illegible handwriting and abbreviation misuse." },
+        { id: 88, sectionId: 3, question: "Which of these pairs is a common source of name confusion errors?", options: ["Penicillin and Amoxicillin", "Celebrex and Cerebyx", "Insulin and Ibuprofen", "Aspirin and Paracetamol"], correctAnswer: "Celebrex and Cerebyx", explanation: "Look-alike/sound-alike names increase risk of wrong drug dispensing." },
+        { id: 89, sectionId: 3, question: "'PC' means:", options: ["After meals", "Before meals", "At bedtime", "As needed"], correctAnswer: "After meals", explanation: "PC = post cibum (after food)." },
+        { id: 90, sectionId: 3, question: "True or False: The prescriber's signature is optional on a prescription.", options: ["True", "False"], correctAnswer: "False", explanation: "A valid prescription must be signed by the licensed prescriber." },
+
+        // --- Section 4 ---
+        { id: 91, sectionId: 4, question: "Which of the following is an enteral dosage form?", options: ["Injection", "Tablet", "Inhaler", "Cream"], correctAnswer: "Tablet", explanation: "Enteral forms are administered via the GI tract, e.g., tablets, capsules, syrups." },
+        { id: 92, sectionId: 4, question: "A capsule is a:", options: ["Solid dosage form in a gelatin shell", "Liquid for injection", "Semi-solid for topical use", "Gas for inhalation"], correctAnswer: "Solid dosage form in a gelatin shell", explanation: "Capsules contain active ingredients inside a soluble gelatin container." },
+        { id: 93, sectionId: 4, question: "True or False: Enteric-coated tablets are designed to dissolve in the stomach.", options: ["True", "False"], correctAnswer: "False", explanation: "Enteric coating resists gastric acid and dissolves in the intestine." },
+        { id: 94, sectionId: 4, question: "Sublingual tablets are intended to:", options: ["Be swallowed whole", "Dissolve under the tongue for systemic absorption", "Be chewed before swallowing", "Be inserted rectally"], correctAnswer: "Dissolve under the tongue for systemic absorption", explanation: "Sublingual route bypasses first-pass metabolism for rapid effect." },
+        { id: 95, sectionId: 4, question: "Which dosage form is a 'sweetened, viscous oral liquid'?", options: ["Tincture", "Elixir", "Syrup", "Spirit"], correctAnswer: "Syrup", explanation: "Syrup is a concentrated sugar solution used as a vehicle for drugs." },
+        { id: 96, sectionId: 4, question: "True or False: A suspension contains dissolved drug particles.", options: ["True", "False"], correctAnswer: "False", explanation: "Suspensions contain undissolved particles dispersed in a liquid." },
+        { id: 97, sectionId: 4, question: "An emulsion is a mixture of:", options: ["Two miscible liquids", "Oil and water", "Solid in liquid", "Gas in liquid"], correctAnswer: "Oil and water", explanation: "Emulsions are biphasic systems of immiscible liquids (oil-in-water or water-in-oil)." },
+        { id: 98, sectionId: 4, question: "Which of the following is an alcoholic liquid dosage form?", options: ["Syrup", "Elixir", "Solution", "Suspension"], correctAnswer: "Elixir", explanation: "Elixirs are sweetened hydro-alcoholic solutions for oral use." },
+        { id: 99, sectionId: 4, question: "True or False: Suppositories are rectal or vaginal solid dosage forms.", options: ["True", "False"], correctAnswer: "True", explanation: "Suppositories are solid forms that melt or dissolve at body temperature for local or systemic effect." },
+        { id: 100, sectionId: 4, question: "Parenteral dosage forms:", options: ["Are administered via the GI tract", "Bypass the GI tract (e.g., injections)", "Include tablets and capsules", "Are only for topical use"], correctAnswer: "Bypass the GI tract (e.g., injections)", explanation: "Parenteral routes include IV, IM, SC, etc., avoiding GI absorption." },
+        { id: 101, sectionId: 4, question: "An ampoule is a:", options: ["Multi-dose parenteral container", "Single-dose sealed glass container", "Reusable vial", "Topical ointment tube"], correctAnswer: "Single-dose sealed glass container", explanation: "Ampoules contain a single sterile dose, broken open for use." },
+        { id: 102, sectionId: 4, question: "True or False: A vial is always single-use.", options: ["True", "False"], correctAnswer: "False", explanation: "Vials can be single or multi-dose, sealed with a rubber stopper." },
+        { id: 103, sectionId: 4, question: "Which is a semi-solid topical dosage form?", options: ["Lotion", "Ointment", "Tincture", "Solution"], correctAnswer: "Ointment", explanation: "Ointments are semi-solid, greasy preparations for skin/mucous membranes." },
+        { id: 104, sectionId: 4, question: "Lotions are:", options: ["Alcoholic solutions", "Aqueous suspensions or solutions for skin", "Oily bases", "Solid powders"], correctAnswer: "Aqueous suspensions or solutions for skin", explanation: "Lotions are liquid preparations for topical application, often cooling or drying." },
+        { id: 105, sectionId: 4, question: "True or False: A cream is an oil-in-water emulsion.", options: ["True", "False"], correctAnswer: "True", explanation: "Creams are typically oil-in-water emulsions, non-greasy, and washable." },
+        { id: 106, sectionId: 4, question: "A transdermal patch is designed to:", options: ["Deliver drug through skin for systemic effect", "Treat local skin infections only", "Be ingested", "Dissolve in the mouth"], correctAnswer: "Deliver drug through skin for systemic effect", explanation: "Patches provide controlled drug release through the skin into bloodstream." },
+        { id: 107, sectionId: 4, question: "Inhalation dosage forms include:", options: ["Tablets", "Aerosols and gases", "Suppositories", "Syrups"], correctAnswer: "Aerosols and gases", explanation: "Inhalation forms deliver drugs directly to the respiratory tract (e.g., aerosols, nebulizers)." },
+        { id: 108, sectionId: 4, question: "True or False: A spinhaler is used for liquid inhalation drugs.", options: ["True", "False"], correctAnswer: "False", explanation: "Spinhalers are dry powder inhalers (DPIs) for solid particles." },
+        { id: 109, sectionId: 4, question: "Which form provides sustained drug release?", options: ["Ordinary tablet", "Spansule", "Solution", "Tincture"], correctAnswer: "Spansule", explanation: "Spansules are capsules containing coated pellets for prolonged release." },
+        { id: 110, sectionId: 4, question: "Lozenges are designed to:", options: ["Be swallowed whole", "Dissolve slowly in the mouth for local effect", "Be injected", "Be applied to skin"], correctAnswer: "Dissolve slowly in the mouth for local effect", explanation: "Lozenges (troches) are used for local oral/pharyngeal action." },
+        { id: 111, sectionId: 4, question: "True or False: An enema is a rectal liquid dosage form.", options: ["True", "False"], correctAnswer: "True", explanation: "Enemas are liquid solutions/suspensions administered rectally for evacuation or retention." },
+        { id: 112, sectionId: 4, question: "Which of these is a 'volatile oil dissolved in alcohol'?", options: ["Spirit", "Tincture", "Elixir", "Syrup"], correctAnswer: "Spirit", explanation: "Spirits contain volatile substances in alcoholic solution." },
+        { id: 113, sectionId: 4, question: "A paste contains:", options: ["High proportion of solid particles in an ointment base", "Only liquid components", "Only gaseous propellants", "Soluble sugar base"], correctAnswer: "High proportion of solid particles in an ointment base", explanation: "Pastes are thick, stiff semi-solids with high powder content." },
+        { id: 114, sectionId: 4, question: "True or False: Parenteral pellets are implanted under the skin for prolonged release.", options: ["True", "False"], correctAnswer: "True", explanation: "Pellets are small solid implants providing sustained drug delivery." },
+        { id: 115, sectionId: 4, question: "Which dosage form is NOT topical?", options: ["Liniment", "Cream", "Suppository", "Ointment"], correctAnswer: "Suppository", explanation: "Suppositories are rectal/vaginal, not topical (skin)." },
+        { id: 116, sectionId: 4, question: "'Water for injection' is used in:", options: ["Oral syrups", "Parenteral formulations", "Topical lotions", "Inhalation aerosols"], correctAnswer: "Parenteral formulations", explanation: "It is sterile water used as a solvent for injections." },
+        { id: 117, sectionId: 4, question: "True or False: A tincture has a higher alcohol percentage than an elixir.", options: ["True", "False"], correctAnswer: "True", explanation: "Tinctures typically contain 60–90% alcohol, elixirs 5–40%." },
+        { id: 118, sectionId: 4, question: "Which is a solid oral dosage form?", options: ["Emulsion", "Suspension", "Powder", "Spirit"], correctAnswer: "Powder", explanation: "Oral powders are solid forms meant for dissolution or mixing before ingestion." },
+        { id: 119, sectionId: 4, question: "A medicated plaster (patch) is classified as:", options: ["Solid skin dosage form", "Liquid skin dosage form", "Semi-solid skin dosage form", "Inhalation form"], correctAnswer: "Solid skin dosage form", explanation: "Patches are solid or semi-solid adhesive systems for transdermal delivery." },
+        { id: 120, sectionId: 4, question: "True or False: A nebulizer produces a fine mist for inhalation.", options: ["True", "False"], correctAnswer: "True", explanation: "Nebulizers convert liquid medication into an aerosol for deep lung delivery." },
+
+        // --- Section 5 ---
+        { id: 121, sectionId: 5, question: "Antimicrobial stewardship aims to:", options: ["Increase antibiotic use for all infections", "Prevent resistance and ensure appropriate antibiotic use", "Use only broad-spectrum antibiotics", "Replace all antibiotics with antivirals"], correctAnswer: "Prevent resistance and ensure appropriate antibiotic use", explanation: "Stewardship promotes rational prescribing to improve outcomes and reduce resistance." },
+        { id: 122, sectionId: 5, question: "Which strategy is part of antimicrobial stewardship?", options: ["Prolonging antibiotic courses unnecessarily", "Using narrow-spectrum antibiotics when possible", "Prescribing antibiotics for viral infections", "Avoiding culture and sensitivity tests"], correctAnswer: "Using narrow-spectrum antibiotics when possible", explanation: "Narrow-spectrum antibiotics reduce collateral damage to normal flora and resistance risk." },
+        { id: 123, sectionId: 5, question: "True or False: Draining an abscess is an example of non-antimicrobial treatment.", options: ["True", "False"], correctAnswer: "True", explanation: "Source control (e.g., drainage) is critical and may reduce or eliminate the need for antibiotics." },
+        { id: 124, sectionId: 5, question: "Faster diagnosis of infection helps stewardship by:", options: ["Increasing empirical broad-spectrum use", "Reducing unnecessary empirical therapy", "Delaying treatment", "Encouraging prophylactic use"], correctAnswer: "Reducing unnecessary empirical therapy", explanation: "Rapid diagnostics allow targeted therapy, avoiding unnecessary or incorrect antibiotics." },
+        { id: 125, sectionId: 5, question: "Which practice should be avoided in stewardship?", options: ["Switching from IV to oral therapy when appropriate", "Using combination therapy only when indicated", "Co-prescribing overlapping spectrum antibiotics", "Adjusting dose based on renal function"], correctAnswer: "Co-prescribing overlapping spectrum antibiotics", explanation: "Overlapping spectra increase toxicity and resistance without added benefit." },
+        { id: 126, sectionId: 5, question: "True or False: Antibiotic stewardship encourages prolonged surgical prophylaxis.", options: ["True", "False"], correctAnswer: "False", explanation: "Prophylaxis should be limited to the perioperative period (usually single dose)." },
+        { id: 127, sectionId: 5, question: "Antimicrobial resistance arises mainly due to:", options: ["Underuse of antibiotics", "Genetic mutations and selective pressure from antibiotic use", "Lack of drug availability", "Excessive use of disinfectants"], correctAnswer: "Genetic mutations and selective pressure from antibiotic use", explanation: "Resistance develops through bacterial adaptation and is fueled by inappropriate antibiotic exposure." },
+        { id: 128, sectionId: 5, question: "Which factor does NOT contribute to antibiotic resistance?", options: ["Overprescribing antibiotics", "Patient non-compliance with full course", "Using antibiotics according to culture results", "Using broad-spectrum antibiotics unnecessarily"], correctAnswer: "Using antibiotics according to culture results", explanation: "Culture-guided therapy is a stewardship principle that reduces resistance risk." },
+        { id: 129, sectionId: 5, question: "True or False: Resistance can occur in viruses and fungi, not just bacteria.", options: ["True", "False"], correctAnswer: "True", explanation: "Antiviral and antifungal resistance follow similar principles of selection and mutation." },
+        { id: 130, sectionId: 5, question: "Consequences of antimicrobial resistance include:", options: ["Shorter hospital stays", "Lower treatment costs", "Increased morbidity and mortality", "Easier infection control"], correctAnswer: "Increased morbidity and mortality", explanation: "Resistance leads to treatment failure, prolonged illness, and higher death rates." },
+        { id: 131, sectionId: 5, question: "Which is an effect of antibiotic resistance on healthcare systems?", options: ["Reduced need for isolation precautions", "Increased use of older, cheaper antibiotics", "Higher costs and longer hospitalizations", "Decreased need for nursing care"], correctAnswer: "Higher costs and longer hospitalizations", explanation: "Resistant infections require more resources, expensive drugs, and extended care." },
+        { id: 132, sectionId: 5, question: "True or False: Antimicrobial stewardship is only needed in hospitals.", options: ["True", "False"], correctAnswer: "False", explanation: "Stewardship is essential in all settings (community, dentistry, long-term care)." },
+        { id: 133, sectionId: 5, question: "'De-escalation' in stewardship means:", options: ["Starting with the broadest possible antibiotic", "Switching from narrow to broad-spectrum therapy", "Switching from broad to narrow-spectrum based on culture results", "Stopping all antibiotics abruptly"], correctAnswer: "Switching from broad to narrow-spectrum based on culture results", explanation: "De-escalation tailors therapy to the specific pathogen, reducing resistance pressure." },
+        { id: 134, sectionId: 5, question: "Which practice helps reduce resistance?", options: ["Using antibiotics for prophylaxis in all surgeries", "Prescribing antibiotics for upper respiratory viral infections", "Using the shortest effective antibiotic course", "Keeping patients on antibiotics 'just in case'"], correctAnswer: "Using the shortest effective antibiotic course", explanation: "Shorter courses reduce selective pressure and side effects while maintaining efficacy." },
+        { id: 135, sectionId: 5, question: "True or False: Therapeutic Drug Monitoring (TDM) is only for antibiotics with a narrow therapeutic index.", options: ["True", "False"], correctAnswer: "True", explanation: "TDM is used for drugs like vancomycin or aminoglycosides to avoid toxicity and ensure efficacy." },
+        { id: 136, sectionId: 5, question: "Which antibiotic combination has overlapping spectra and should generally be avoided?", options: ["Penicillin + Metronidazole for mixed anaerobic infections", "Co-amoxiclav + Metronidazole", "Gentamicin + Ceftriaxone for synergy", "Doxycycline + Clindamycin for MRSA coverage"], correctAnswer: "Co-amoxiclav + Metronidazole", explanation: "Both cover anaerobes; co-prescribing increases risk of C. difficile and resistance without added benefit." },
+        { id: 137, sectionId: 5, question: "The 'survival of the fittest' concept in resistance means:", options: ["Antibiotics kill susceptible bacteria, leaving resistant ones to multiply", "Antibiotics strengthen all bacteria", "Bacteria become resistant only in the absence of antibiotics", "Resistance is always acquired, not innate"], correctAnswer: "Antibiotics kill susceptible bacteria, leaving resistant ones to multiply", explanation: "Antibiotic exposure selects for pre-existing resistant mutants." },
+        { id: 138, sectionId: 5, question: "True or False: Improving communication of resistance data between hospitals and community settings is a stewardship strategy.", options: ["True", "False"], correctAnswer: "True", explanation: "Sharing resistance patterns helps guide empirical therapy choices." },
+        { id: 139, sectionId: 5, question: "Which is a key principle of surgical antibiotic prophylaxis?", options: ["Administer for at least 7 days post-op", "Use the broadest-spectrum antibiotic available", "Administer within 60 minutes before incision", "Always combine two antibiotics"], correctAnswer: "Administer within 60 minutes before incision", explanation: "Timing ensures adequate tissue levels at the time of potential contamination." },
+        { id: 140, sectionId: 5, question: "Empiric therapy is:", options: ["Based on confirmed culture results", "Started before pathogen identification based on likely microbes", "Always combination therapy", "Not part of stewardship"], correctAnswer: "Started before pathogen identification based on likely microbes", explanation: "Empiric therapy is informed by local resistance patterns and clinical presentation, then adjusted when results are available." },
+        { id: 141, sectionId: 5, question: "True or False: Using older antibiotics first is always a good stewardship practice.", options: ["True", "False"], correctAnswer: "False", explanation: "Stewardship aims to use the most effective, least resistance-inducing agent, which may be older or newer depending on context." },
+        { id: 142, sectionId: 5, question: "Which patient factor may require antibiotic dose adjustment?", options: ["Hair color", "Renal impairment", "Eye color", "Height"], correctAnswer: "Renal impairment", explanation: "Renal dysfunction affects excretion of many antibiotics, necessitating dose adjustment to avoid toxicity." },
+        { id: 143, sectionId: 5, question: "'Collateral damage' from antibiotics refers to:", options: ["Only direct side effects like nausea", "Selection of resistant organisms and disruption of normal flora", "The cost of antibiotics", "Allergic reactions"], correctAnswer: "Selection of resistant organisms and disruption of normal flora", explanation: "Broad-spectrum antibiotics can promote resistance and opportunistic infections like C. difficile." },
+        { id: 144, sectionId: 5, question: "True or False: Antibiotics should be prescribed for asymptomatic bacteriuria in the elderly.", options: ["True", "False"], correctAnswer: "False", explanation: "Asymptomatic bacteriuria usually does not require treatment; antibiotics offer no benefit and increase resistance risk." },
+        { id: 145, sectionId: 5, question: "Which is an appropriate stewardship intervention for a patient on IV antibiotics who is improving?", options: ["Continue IV until discharge", "Switch to oral therapy if criteria are met", "Add a second antibiotic for synergy", "Stop all antibiotics immediately"], correctAnswer: "Switch to oral therapy if criteria are met", explanation: "IV-to-oral switch reduces costs, complications, and facilitates earlier discharge." },
+        { id: 146, sectionId: 5, question: "The term 'antibiotic timeout' refers to:", options: ["Stopping antibiotics after 24 hours regardless of situation", "A scheduled reevaluation of antibiotic need after 48–72 hours", "Giving antibiotics only at specific times of day", "A break between antibiotic courses"], correctAnswer: "A scheduled reevaluation of antibiotic need after 48–72 hours", explanation: "This stewardship tool prompts review of indication, spectrum, and duration." },
+        { id: 147, sectionId: 5, question: "True or False: Antimicrobial stewardship programs have been shown to reduce C. difficile infections.", options: ["True", "False"], correctAnswer: "True", explanation: "Appropriate antibiotic use reduces disruption of gut flora, a key risk factor for C. difficile." },
+        { id: 148, sectionId: 5, question: "Which of these is NOT a common antimicrobial stewardship strategy?", options: ["Formulary restriction and preauthorization", "Guideline development and education", "Encouraging patient demand for antibiotics", "Audit and feedback of prescribing practices"], correctAnswer: "Encouraging patient demand for antibiotics", explanation: "Patient education aims to reduce inappropriate demand, not encourage it." },
+        { id: 149, sectionId: 5, question: "'Post-antibiotic effect' refers to:", options: ["Continued bacterial suppression after antibiotic levels drop below MIC", "The time before an antibiotic starts working", "The side effects after stopping antibiotics", "Development of resistance after treatment"], correctAnswer: "Continued bacterial suppression after antibiotic levels drop below MIC", explanation: "This property allows less frequent dosing for some antibiotics (e.g., aminoglycosides)." },
+        { id: 150, sectionId: 5, question: "True or False: Pharmacists play no role in antimicrobial stewardship.", options: ["True", "False"], correctAnswer: "False", explanation: "Pharmacists are key members of stewardship teams, ensuring appropriate dosing, duration, and monitoring." },
+
+        // --- Section 6 ---
+        { id: 151, sectionId: 6, question: "In dentistry, antibiotics are primarily used as:", options: ["First-line treatment for dental pain", "Adjuncts to definitive dental treatment", "Replacements for surgical drainage", "Prophylaxis for all dental procedures"], correctAnswer: "Adjuncts to definitive dental treatment", explanation: "Antibiotics are supplementary; the primary treatment is mechanical (e.g., drainage, debridement)." },
+        { id: 152, sectionId: 6, question: "Which condition is a therapeutic indication for antibiotics in dentistry?", options: ["Simple dental caries", "Acute gingival abscess with systemic signs (fever, lymphadenopathy)", "Mild gingivitis", "Routine dental cleaning"], correctAnswer: "Acute gingival abscess with systemic signs (fever, lymphadenopathy)", explanation: "Systemic signs suggest spreading infection, warranting antibiotic adjunct." },
+        { id: 153, sectionId: 6, question: "True or False: Antibiotics alone can cure a periapical abscess without drainage.", options: ["True", "False"], correctAnswer: "False", explanation: "Drainage or root canal treatment is essential; antibiotics cannot eliminate the nidus of infection." },
+        { id: 154, sectionId: 6, question: "Prophylactic antibiotics in dentistry are indicated for patients with:", options: ["All types of dental implants", "Cardiac conditions at risk of infective endocarditis", "Any history of allergy", "Hypertension alone"], correctAnswer: "Cardiac conditions at risk of infective endocarditis", explanation: "Prophylaxis is recommended for high-risk cardiac patients undergoing invasive dental procedures." },
+        { id: 155, sectionId: 6, question: "According to guidelines, antibiotic prophylaxis is NOT indicated for:", options: ["Patients with prosthetic joints within 2 years of surgery", "Patients with pins, plates, or screws not in a synovial joint", "Immunocompromised patients", "Patients with previous infective endocarditis"], correctAnswer: "Patients with pins, plates, or screws not in a synovial joint", explanation: "Prophylaxis is not recommended for orthopedic hardware outside joints." },
+        { id: 156, sectionId: 6, question: "True or False: Antibiotics should be prescribed for all cases of periodontal disease.", options: ["True", "False"], correctAnswer: "False", explanation: "Periodontal disease is primarily managed mechanically; antibiotics are reserved for specific cases (e.g., aggressive forms)." },
+        { id: 157, sectionId: 6, question: "Which antibiotic is considered safe in patients with hepatitis?", options: ["Tetracycline", "Erythromycin", "Penicillin", "Doxycycline"], correctAnswer: "Penicillin", explanation: "Penicillin, clindamycin, and metronidazole are relatively safe in hepatic impairment; tetracycline and erythromycin should be avoided." },
+        { id: 158, sectionId: 6, question: "In renal impairment, which antibiotic dose should be adjusted?", options: ["Penicillin V", "Tetracycline", "Erythromycin", "All of the above"], correctAnswer: "All of the above", explanation: "Many antibiotics require dose adjustment in renal dysfunction; tetracycline is also nephrotoxic." },
+        { id: 159, sectionId: 6, question: "True or False: Amoxicillin is a broad-spectrum penicillin.", options: ["True", "False"], correctAnswer: "True", explanation: "Amoxicillin is an aminopenicillin with broader spectrum than natural penicillins." },
+        { id: 160, sectionId: 6, question: "Which penicillin combination resists beta-lactamase?", options: ["Amoxicillin alone", "Ampicillin + Dicloxacillin (Ampiflux)", "Penicillin V", "Benzylpenicillin"], correctAnswer: "Ampicillin + Dicloxacillin (Ampiflux)", explanation: "Dicloxacillin is a beta-lactamase inhibitor that protects ampicillin." },
+        { id: 161, sectionId: 6, question: "The combination 'Amoxicillin + Clavulanic Acid' is known as:", options: ["Unasyn", "Augmentin", "Sulbin", "Flumox"], correctAnswer: "Augmentin", explanation: "Clavulanate is a beta-lactamase inhibitor that extends amoxicillin's spectrum." },
+        { id: 162, sectionId: 6, question: "True or False: Cephalosporins are first-line for dental infections because they are superior to penicillins.", options: ["True", "False"], correctAnswer: "False", explanation: "Penicillins are preferred for dental infections due to better coverage of oral flora, lower cost, and narrower spectrum." },
+        { id: 163, sectionId: 6, question: "Which generation of cephalosporins may have some benefit in dentistry?", options: ["1st generation", "3rd generation", "4th generation", "5th generation"], correctAnswer: "1st generation", explanation: "1st-gen cephalosporins (e.g., cefadroxil) have some activity against oral Gram-positive bacteria." },
+        { id: 164, sectionId: 6, question: "Metronidazole is particularly effective against:", options: ["Aerobic bacteria", "Viruses", "Anaerobic bacteria", "Fungi"], correctAnswer: "Anaerobic bacteria", explanation: "Metronidazole is bactericidal against strict anaerobes, common in dental infections." },
+        { id: 165, sectionId: 6, question: "True or False: Tetracyclines are contraindicated in pregnancy due to effects on fetal bones and teeth.", options: ["True", "False"], correctAnswer: "True", explanation: "Tetracyclines deposit in developing bones and teeth, causing discoloration and impaired growth." },
+        { id: 166, sectionId: 6, question: "Which antibiotic is associated with 'disulfiram-like reaction' with alcohol?", options: ["Penicillin", "Metronidazole", "Erythromycin", "Clindamycin"], correctAnswer: "Metronidazole", explanation: "Metronidazole can cause nausea, vomiting, and flushing if taken with alcohol." },
+        { id: 167, sectionId: 6, question: "'Host modulation' in periodontitis refers to:", options: ["Killing all bacteria with antibiotics", "Using drugs to modify the host's immune response", "Extracting all infected teeth", "Using only topical antibiotics"], correctAnswer: "Using drugs to modify the host's immune response", explanation: "Host modulators (e.g., sub-antimicrobial dose doxycycline) reduce tissue destruction by inhibiting enzymes like collagenase." },
+        { id: 168, sectionId: 6, question: "Sub-antimicrobial dose doxycycline (Periostat) works by:", options: ["Killing periodontal pathogens", "Inhibiting collagenase and matrix metalloproteinases", "Acting as a potent antibiotic", "Stimulating bone growth"], correctAnswer: "Inhibiting collagenase and matrix metalloproteinases", explanation: "Low-dose doxycycline reduces tissue breakdown without antibacterial effect." },
+        { id: 169, sectionId: 6, question: "True or False: NSAIDs can be used for host modulation in periodontitis.", options: ["True", "False"], correctAnswer: "True", explanation: "NSAIDs inhibit prostaglandins and may reduce inflammation and bone loss in periodontitis." },
+        { id: 170, sectionId: 6, question: "Clindamycin is useful in dentistry for:", options: ["Patients with penicillin allergy", "Treating viral infections", "Topical use only", "Patients with renal failure only"], correctAnswer: "Patients with penicillin allergy", explanation: "Clindamycin is an alternative for penicillin-allergic patients with serious dental infections." },
+        { id: 171, sectionId: 6, question: "True or False: Erythromycin is the preferred macrolide for dental infections due to its spectrum.", options: ["True", "False"], correctAnswer: "False", explanation: "Erythromycin has poor coverage against oral anaerobes; azithromycin or clindamycin may be better alternatives." },
+        { id: 172, sectionId: 6, question: "Which of the following is a common adverse effect of amoxicillin?", options: ["Ototoxicity", "Nephrotoxicity", "Diarrhea / pseudomembranous colitis", "Gingival hyperplasia"], correctAnswer: "Diarrhea / pseudomembranous colitis", explanation: "Amoxicillin can disrupt gut flora, leading to diarrhea or C. difficile overgrowth." },
+        { id: 173, sectionId: 6, question: "Oral candidiasis (thrush) following antibiotic use is best treated with:", options: ["Vancomycin", "Nystatin", "Metronidazole", "Doxycycline"], correctAnswer: "Nystatin", explanation: "Nystatin is a topical antifungal used for oral thrush." },
+        { id: 174, sectionId: 6, question: "True or False: Antibiotics should be prescribed for pericoronitis only if systemic signs are present.", options: ["True", "False"], correctAnswer: "True", explanation: "Localized pericoronitis is managed with irrigation and debridement; antibiotics are adjunctive for systemic involvement." },
+        { id: 175, sectionId: 6, question: "In a patient with a dental infection and signs of sepsis, the appropriate action is:", options: ["Prescribe oral antibiotics and follow-up in a week", "Drainage + antibiotics + consider hospitalization", "Extract tooth immediately without antibiotics", "Use topical antibiotics only"], correctAnswer: "Drainage + antibiotics + consider hospitalization", explanation: "Severe infections with systemic spread require urgent source control, antibiotics, and possible inpatient care." },
+        { id: 176, sectionId: 6, question: "The duration of antibiotic therapy for most dental infections is typically:", options: ["1–2 days", "3–5 days", "10–14 days", "21 days"], correctAnswer: "3–5 days", explanation: "Short courses are usually effective and reduce resistance risk." },
+        { id: 177, sectionId: 6, question: "True or False: Topical antibiotic delivery (e.g., periodontal chips) is superior to systemic therapy for all periodontal infections.", options: ["True", "False"], correctAnswer: "False", explanation: "Topical delivery is adjunctive; systemic antibiotics are needed for deeper or spreading infections." },
+        { id: 178, sectionId: 6, question: "Which antibiotic class should be avoided in children under 8 years old?", options: ["Penicillins", "Cephalosporins", "Tetracyclines", "Macrolides"], correctAnswer: "Tetracyclines", explanation: "Tetracyclines cause tooth discoloration and enamel hypoplasia in developing teeth." },
+        { id: 179, sectionId: 6, question: "The term 'refractory periodontitis' refers to:", options: ["Periodontitis that responds well to scaling and root planing", "Periodontitis that does not respond to conventional therapy", "Gingivitis only", "Periodontitis in pregnant women"], correctAnswer: "Periodontitis that does not respond to conventional therapy", explanation: "Refractory cases may require adjunctive antibiotics or host modulators." },
+        { id: 180, sectionId: 6, question: "True or False: Antibiotics are indicated for treating alveolar osteitis (dry socket).", options: ["True", "False"], correctAnswer: "False", explanation: "Dry socket is not an infection; it is managed with analgesia and local dressings." },
+
+        // --- Section 7 ---
+        { id: 181, sectionId: 7, question: "According to guidelines, antibiotics in dentistry should be used as:", options: ["First-line treatment for all infections", "An adjunct to dental treatment, never alone", "Replacement for surgical intervention", "Prophylaxis for every procedure"], correctAnswer: "An adjunct to dental treatment, never alone", explanation: "Antibiotics supplement definitive treatment (drainage, debridement) and are not a standalone solution." },
+        { id: 182, sectionId: 7, question: "When choosing an antibiotic, it is best to start with:", options: ["Broad-spectrum to cover all possible pathogens", "Narrow-spectrum to minimize disruption of normal flora", "The newest antibiotic available", "Any antibiotic that is inexpensive"], correctAnswer: "Narrow-spectrum to minimize disruption of normal flora", explanation: "Narrow-spectrum antibiotics target the most likely pathogen, reducing resistance and collateral damage." },
+        { id: 183, sectionId: 7, question: "True or False: There is an ideal single antibiotic that can inhibit all pathogens involved in periapical or periodontal diseases.", options: ["True", "False"], correctAnswer: "False", explanation: "No single antibiotic at achievable concentrations covers all pathogens; combination therapy may be needed in some cases." },
+        { id: 184, sectionId: 7, question: "Systemic signs indicating the need for antibiotics include all EXCEPT:", options: ["Fever", "Lymphadenopathy", "Localized mild swelling", "Malaise"], correctAnswer: "Localized mild swelling", explanation: "Localized swelling without systemic signs may be managed with local measures alone." },
+        { id: 185, sectionId: 7, question: "The duration of antibiotic therapy for dental infections should ideally be:", options: ["1–2 days", "3–5 days", "7–10 days", "14 days"], correctAnswer: "3–5 days", explanation: "Short courses are usually sufficient and help prevent resistance and side effects." },
+        { id: 186, sectionId: 7, question: "True or False: A loading dose of antibiotics is recommended to achieve rapid therapeutic levels.", options: ["True", "False"], correctAnswer: "True", explanation: "A loading dose quickly reaches effective concentrations, especially in acute infections." },
+        { id: 187, sectionId: 7, question: "In patients with compromised host response, antibiotics may be needed:", options: ["Only before the procedure", "Only after the procedure", "Before and after the procedure", "Never"], correctAnswer: "Before and after the procedure", explanation: "Additional doses may be required perioperatively in immunocompromised patients." },
+        { id: 188, sectionId: 7, question: "Sub-therapeutic doses of antibiotics can lead to:", options: ["Faster cure", "Reduced side effects", "Antibiotic resistance", "Improved patient compliance"], correctAnswer: "Antibiotic resistance", explanation: "Sub-inhibitory concentrations promote selection of resistant mutants." },
+        { id: 189, sectionId: 7, question: "True or False: In patients with hepatitis, tetracycline and erythromycin are considered safe.", options: ["True", "False"], correctAnswer: "False", explanation: "Tetracycline and erythromycin can be hepatotoxic; penicillin, clindamycin, and metronidazole are safer options." },
+        { id: 190, sectionId: 7, question: "In renal impairment, which drug should be AVOIDED due to nephrotoxicity?", options: ["Penicillin V", "Amoxicillin", "Tetracycline", "Metronidazole"], correctAnswer: "Tetracycline", explanation: "Tetracycline can worsen renal function and is contraindicated in renal impairment." },
+        { id: 191, sectionId: 7, question: "Which of the following requires dosage adjustment in renal patients?", options: ["Lidocaine", "Penicillin V", "Cephalexin", "All of the above"], correctAnswer: "All of the above", explanation: "Many drugs, including some local anesthetics and antibiotics, require dose adjustment in renal dysfunction." },
+        { id: 192, sectionId: 7, question: "True or False: Hospitalization may be indicated for severe dental infections with systemic involvement.", options: ["True", "False"], correctAnswer: "True", explanation: "Severe infections (e.g., sepsis, deep space involvement) may require IV antibiotics and inpatient monitoring." },
+        { id: 193, sectionId: 7, question: "Penicillins work by:", options: ["Inhibiting protein synthesis", "Inhibiting bacterial cell wall synthesis", "Disrupting bacterial DNA", "Altering cell membrane permeability"], correctAnswer: "Inhibiting bacterial cell wall synthesis", explanation: "Penicillins are beta-lactams that interfere with peptidoglycan cross-linking." },
+        { id: 194, sectionId: 7, question: "Beta-lactamase is an enzyme that:", options: ["Enhances penicillin activity", "Inactivates beta-lactam antibiotics", "Synthesizes bacterial cell walls", "Acts as a penicillin binding protein"], correctAnswer: "Inactivates beta-lactam antibiotics", explanation: "Beta-lactamase cleaves the beta-lactam ring, rendering penicillins and cephalosporins ineffective." },
+        { id: 195, sectionId: 7, question: "True or False: Ampicillin is safe during pregnancy and lactation.", options: ["True", "False"], correctAnswer: "True", explanation: "Ampicillin is considered safe in pregnancy and breastfeeding, though it is a weak antibiotic." },
+        { id: 196, sectionId: 7, question: "Which combination includes a beta-lactamase inhibitor?", options: ["Amoxicillin alone", "Ampicillin + Dicloxacillin (Ampiflux)", "Penicillin V", "Erythromycin"], correctAnswer: "Ampicillin + Dicloxacillin (Ampiflux)", explanation: "Dicloxacillin is a beta-lactamase-resistant penicillin that protects ampicillin." },
+        { id: 197, sectionId: 7, question: "Amoxicillin + Clavulanic Acid (Augmentin) is used to:", options: ["Reduce cost", "Extend spectrum against beta-lactamase producers", "Shorten treatment duration", "Avoid allergic reactions"], correctAnswer: "Extend spectrum against beta-lactamase producers", explanation: "Clavulanate inhibits beta-lactamase, restoring amoxicillin's activity against resistant bacteria." },
+        { id: 198, sectionId: 7, question: "True or False: Hypersensitivity reactions to penicillins occur in about 5% of patients.", options: ["True", "False"], correctAnswer: "True", explanation: "Approximately 5% of patients report allergic reactions, ranging from rash to anaphylaxis." },
+        { id: 199, sectionId: 7, question: "The treatment for anaphylactic shock due to penicillin includes:", options: ["Oral antihistamine alone", "Epinephrine, glucocorticoids, antihistamines", "IV fluids only", "Beta-blockers"], correctAnswer: "Epinephrine, glucocorticoids, antihistamines", explanation: "Anaphylaxis is a medical emergency requiring immediate epinephrine and supportive care." },
+        { id: 200, sectionId: 7, question: "Superinfection following antibiotic use can manifest as:", options: ["Oral candidiasis (thrush)", "Pseudomembranous colitis", "Both a and b", "None of the above"], correctAnswer: "Both a and b", explanation: "Antibiotics disrupt normal flora, allowing overgrowth of Candida (thrush) or Clostridium difficile (colitis)." },
+        { id: 201, sectionId: 7, question: "Cephalosporins are:", options: ["More susceptible to beta-lactamase than penicillins", "Less resistant to beta-lactamase than penicillins", "More resistant to beta-lactamase than penicillins", "Not affected by beta-lactamase"], correctAnswer: "More resistant to beta-lactamase than penicillins", explanation: "Cephalosporins have a different beta-lactam structure that confers greater resistance to many beta-lactamases." },
+        { id: 202, sectionId: 7, question: "True or False: Cephalosporins are first-choice antibiotics for routine dental infections.", options: ["True", "False"], correctAnswer: "False", explanation: "Penicillins are preferred for dental infections due to better coverage of oral flora, lower cost, and narrower spectrum." },
+        { id: 203, sectionId: 7, question: "Cross-allergy between penicillin and cephalosporins occurs in approximately:", options: ["1–2% of patients", "5–10% of patients", "20–30% of patients", "50% of patients"], correctAnswer: "5–10% of patients", explanation: "Due to structural similarities, cross-reactivity is possible but not universal." },
+        { id: 204, sectionId: 7, question: "Which of the following increases cephalosporin nephrotoxicity?", options: ["Loop diuretics", "Aminoglycosides", "NSAIDs", "All of the above"], correctAnswer: "All of the above", explanation: "These drugs can potentiate renal damage when combined with cephalosporins." },
+        { id: 205, sectionId: 7, question: "True or False: Third-generation cephalosporins are preferred for meningitis due to better CNS penetration.", options: ["True", "False"], correctAnswer: "True", explanation: "Later-generation cephalosporins (e.g., ceftriaxone) cross the blood-brain barrier effectively." },
+        { id: 206, sectionId: 7, question: "Indications for cephalosporins include all EXCEPT:", options: ["Typhoid fever", "Urinary tract infections", "Routine dental abscess", "Respiratory tract infections"], correctAnswer: "Routine dental abscess", explanation: "Dental infections are not a primary indication for cephalosporins; penicillins or clindamycin are preferred." },
+        { id: 207, sectionId: 7, question: "When should antibiotic prophylaxis be considered for a patient with a prosthetic joint?", options: ["For all dental procedures, lifelong", "Only within 2 years of joint placement", "Never", "Only for extractions"], correctAnswer: "Only within 2 years of joint placement", explanation: "Current guidelines suggest considering prophylaxis within the first 2 years post-implantation or in high-risk patients." },
+        { id: 208, sectionId: 7, question: "True or False: Aggressive management of dental infections includes culture and sensitivity testing when indicated.", options: ["True", "False"], correctAnswer: "True", explanation: "Culture and sensitivity guide targeted therapy, especially in severe, recurrent, or resistant infections." },
+        { id: 209, sectionId: 7, question: "In dental practice, combination antibiotic therapy should:", options: ["Be used routinely", "Avoid combining bactericidal with bacteriostatic drugs", "Always include a fungicide", "Be given for at least 14 days"], correctAnswer: "Avoid combining bactericidal with bacteriostatic drugs", explanation: "Bactericidal drugs (e.g., penicillins) may be antagonized by bacteriostatic drugs (e.g., tetracyclines)." },
+        { id: 210, sectionId: 7, question: "The primary goal of antibiotic guidelines in dentistry is to:", options: ["Maximize antibiotic use", "Ensure appropriate, judicious use to optimize outcomes and minimize resistance", "Use the newest antibiotics available", "Treat all infections surgically without antibiotics"], correctAnswer: "Ensure appropriate, judicious use to optimize outcomes and minimize resistance", explanation: "Rational use balances efficacy, safety, and resistance prevention." },
+      ];
+
+      // --- Main App Logic ---
+
+      const App = () => {
+        const [gameState, setGameState] = useState({
+          status: 'menu',
+          currentSectionId: null,
+          currentQuestionIndex: 0,
+          score: 0,
+          selectedAnswer: null,
+          isCorrect: null,
+          history: []
+        });
+        const [timeLeft, setTimeLeft] = useState(30);
+        const [randomQuote, setRandomQuote] = useState("");
+        const timerRef = useRef(null);
+
+        // Filter questions based on current section
+        const currentSectionQuestions = gameState.currentSectionId 
+          ? QUESTIONS.filter(q => q.sectionId === gameState.currentSectionId) 
+          : [];
+        
+        const currentQuestion = currentSectionQuestions[gameState.currentQuestionIndex];
+
+        // Timer Logic
+        useEffect(() => {
+          if (gameState.status === 'playing' && timeLeft > 0) {
+            timerRef.current = window.setTimeout(() => setTimeLeft(prev => prev - 1), 1000);
+          } else if (timeLeft === 0 && gameState.status === 'playing') {
+            handleTimeUp();
+          }
+          return () => {
+            if (timerRef.current) clearTimeout(timerRef.current);
+          };
+        }, [timeLeft, gameState.status]);
+
+        const handleTimeUp = () => {
+          setGameState(prev => ({
+            ...prev,
+            status: 'feedback',
+            selectedAnswer: "TIME_UP",
+            isCorrect: false,
+            history: [...prev.history, { questionId: currentQuestion.id, isCorrect: false }]
+          }));
+        };
+
+        const startGame = (sectionId) => {
+          setGameState({
+            status: 'playing',
+            currentSectionId: sectionId,
+            currentQuestionIndex: 0,
+            score: 0,
+            selectedAnswer: null,
+            isCorrect: null,
+            history: []
+          });
+          setTimeLeft(30);
+        };
+
+        const handleAnswer = (answer) => {
+          if (gameState.status !== 'playing') return;
+          
+          const correct = answer === currentQuestion.correctAnswer;
+          
+          if (correct) {
+            confetti({
+              particleCount: 100,
+              spread: 70,
+              origin: { y: 0.6 },
+              colors: ['#ef4444', '#ffffff', '#22c55e'] // Red, White, Green
+            });
+            setRandomQuote(MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)]);
+          }
+
+          setGameState(prev => ({
+            ...prev,
+            score: correct ? prev.score + 1 : prev.score,
+            status: 'feedback',
+            selectedAnswer: answer,
+            isCorrect: correct,
+            history: [...prev.history, { questionId: currentQuestion.id, isCorrect: correct }]
+          }));
+        };
+
+        const nextQuestion = () => {
+          if (gameState.currentQuestionIndex < currentSectionQuestions.length - 1) {
+            setGameState(prev => ({
+              ...prev,
+              status: 'playing',
+              currentQuestionIndex: prev.currentQuestionIndex + 1,
+              selectedAnswer: null,
+              isCorrect: null
+            }));
+            setTimeLeft(30);
+          } else {
+            setGameState(prev => ({ ...prev, status: 'finished' }));
+          }
+        };
+
+        const resetGame = () => {
+          setGameState({
+            status: 'menu',
+            currentSectionId: null,
+            currentQuestionIndex: 0,
+            score: 0,
+            selectedAnswer: null,
+            isCorrect: null,
+            history: []
+          });
+        };
+
+        return (
+          <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-red-100 selection:text-red-900">
+            <div className="max-w-4xl mx-auto px-4 py-8 min-h-screen flex flex-col">
+              {/* Header */}
+              <header className="flex justify-between items-center mb-8 border-b border-slate-200 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-red-600 rounded-lg text-white shadow-lg shadow-red-200">
+                    <HeartPulse size={28} />
+                  </div>
+                  <div>
+                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Boss Pharma</h1>
+                    <p className="text-xs text-red-600 font-medium uppercase tracking-wider">Professional Quiz Suite</p>
+                  </div>
+                </div>
+                {gameState.status !== 'menu' && (
+                  <button onClick={resetGame} className="p-2 text-slate-400 hover:text-red-600 transition-colors">
+                    <RotateCcw size={20} />
+                  </button>
+                )}
+              </header>
+
+              {/* Main Content Area */}
+              <main className="flex-grow flex flex-col relative z-10">
+                <AnimatePresence mode="wait">
+                  
+                  {/* Menu View */}
+                  {gameState.status === 'menu' && (
+                    <motion.div
+                      key="menu"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                    >
+                      <div className="md:col-span-2 mb-6 text-center">
+                        <h2 className="text-3xl font-bold text-slate-900 mb-2">Select a Module</h2>
+                        <p className="text-slate-500">210 Expert Questions • 7 Sections • Timed Challenge</p>
+                      </div>
+                      {SECTIONS.map((section) => (
+                        <motion.button
+                          whileHover={{ scale: 1.02, boxShadow: "0 10px 25px -5px rgba(220, 38, 38, 0.15)" }}
+                          whileTap={{ scale: 0.98 }}
+                          key={section.id}
+                          onClick={() => startGame(section.id)}
+                          className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-red-500 hover:ring-1 hover:ring-red-500 transition-all text-left group"
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <span className="bg-red-50 text-red-700 text-xs font-bold px-2 py-1 rounded">SEC {section.id}</span>
+                            <Play size={16} className="text-slate-300 group-hover:text-red-600 transition-colors" />
+                          </div>
+                          <h3 className="text-lg font-bold text-slate-900 group-hover:text-red-700 transition-colors">{section.title}</h3>
+                          <p className="text-sm text-slate-500 mt-1">{section.description}</p>
+                          <div className="mt-4 flex items-center text-xs text-slate-400 font-medium">
+                            <Clock size={12} className="mr-1" /> 30s per question
+                          </div>
+                        </motion.button>
+                      ))}
+                    </motion.div>
+                  )}
+
+                  {/* Playing View */}
+                  {(gameState.status === 'playing' || gameState.status === 'feedback') && currentQuestion && (
+                    <motion.div
+                      key="game"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="w-full max-w-2xl mx-auto"
+                    >
+                      {/* Progress Bar */}
+                      <div className="w-full bg-slate-200 h-2 rounded-full mb-6 overflow-hidden">
+                        <motion.div 
+                          className="h-full bg-red-600"
+                          initial={{ width: 0 }}
+                          animate={{ width: `${((gameState.currentQuestionIndex) / 30) * 100}%` }}
+                          transition={{ duration: 0.5 }}
+                        />
+                      </div>
+
+                      <div className="flex justify-between items-center mb-6">
+                        <span className="text-slate-400 font-medium">Question {gameState.currentQuestionIndex + 1} / 30</span>
+                        <div className={`flex items-center gap-2 font-mono font-bold text-lg ${timeLeft < 10 ? 'text-red-600 animate-pulse' : 'text-slate-700'}`}>
+                          <Clock size={20} />
+                          00:{timeLeft.toString().padStart(2, '0')}
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 overflow-hidden border border-slate-100">
+                        <div className="p-8">
+                          <h2 className="text-xl md:text-2xl font-bold text-slate-900 leading-relaxed mb-8">
+                            {currentQuestion.question}
+                          </h2>
+
+                          <div className="space-y-3">
+                            {currentQuestion.options.map((option, idx) => (
+                              <button
+                                key={idx}
+                                disabled={gameState.status === 'feedback'}
+                                onClick={() => handleAnswer(option)}
+                                className={`w-full p-4 text-left rounded-xl border-2 transition-all duration-200 flex items-center justify-between group
+                                  ${gameState.status === 'feedback' && option === currentQuestion.correctAnswer 
+                                    ? 'border-green-500 bg-green-50 text-green-900' 
+                                    : gameState.status === 'feedback' && option === gameState.selectedAnswer && option !== currentQuestion.correctAnswer
+                                      ? 'border-red-500 bg-red-50 text-red-900'
+                                      : 'border-slate-100 hover:border-red-200 hover:bg-slate-50 text-slate-700'
+                                  }
+                                `}
+                              >
+                                <span className="flex items-center gap-3">
+                                  <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border
+                                    ${gameState.status === 'feedback' && option === currentQuestion.correctAnswer
+                                      ? 'bg-green-500 border-green-500 text-white'
+                                      : 'bg-white border-slate-200 text-slate-500 group-hover:border-red-400 group-hover:text-red-600'
+                                    }
+                                  `}>
+                                    {String.fromCharCode(65 + idx)}
+                                  </span>
+                                  {option}
+                                </span>
+                                
+                                {gameState.status === 'feedback' && option === currentQuestion.correctAnswer && (
+                                  <CheckCircle size={20} className="text-green-600" />
+                                )}
+                                {gameState.status === 'feedback' && option === gameState.selectedAnswer && option !== currentQuestion.correctAnswer && (
+                                  <XCircle size={20} className="text-red-600" />
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        
+                        {/* Feedback Section */}
+                        <AnimatePresence>
+                          {gameState.status === 'feedback' && (
+                            <motion.div 
+                              key="feedback-panel"
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              className={`border-t ${gameState.isCorrect ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`}
+                            >
+                              <div className="p-8">
+                                <div className="flex items-start gap-4 mb-4">
+                                  <div className={`p-3 rounded-full ${gameState.isCorrect ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                                    {gameState.isCorrect ? <Award size={24} /> : <HeartPulse size={24} />}
+                                  </div>
+                                  <div>
+                                    <h3 className={`text-lg font-bold mb-1 ${gameState.isCorrect ? 'text-green-800' : 'text-red-800'}`}>
+                                      {gameState.isCorrect ? 'Correct Answer!' : 'Incorrect'}
+                                    </h3>
+                                    {gameState.isCorrect && (
+                                      <p className="text-lg text-green-700 arabic-text font-semibold mb-2">{randomQuote}</p>
+                                    )}
+                                  </div>
+                                </div>
+                                
+                                <div className="bg-white/50 p-4 rounded-xl border border-black/5 mb-6">
+                                  <p className="text-slate-700 text-sm leading-relaxed">
+                                    <span className="font-bold text-slate-900 block mb-1">Explanation:</span>
+                                    {currentQuestion.explanation}
+                                  </p>
+                                </div>
+
+                                <button 
+                                  onClick={nextQuestion}
+                                  className="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-red-600 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-slate-900/10 hover:shadow-red-600/20"
+                                >
+                                  {gameState.currentQuestionIndex === 29 ? 'Finish Quiz' : 'Next Question'} <Play size={18} />
+                                </button>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Results View */}
+                  {gameState.status === 'finished' && (
+                    <motion.div
+                      key="results"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="max-w-md mx-auto text-center"
+                    >
+                      <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-8 border border-slate-100">
+                        <div className="w-24 h-24 bg-gradient-to-tr from-red-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-6 text-white shadow-lg shadow-red-200">
+                          <GraduationCap size={40} />
+                        </div>
+                        <h2 className="text-3xl font-bold text-slate-900 mb-2">Quiz Completed!</h2>
+                        <p className="text-slate-500 mb-8">You have finished Section {gameState.currentSectionId}</p>
+                        
+                        <div className="grid grid-cols-2 gap-4 mb-8">
+                          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                            <div className="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Score</div>
+                            <div className="text-3xl font-bold text-slate-900">{gameState.score}</div>
+                          </div>
+                          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                            <div className="text-xs text-slate-400 uppercase font-bold tracking-wider mb-1">Accuracy</div>
+                            <div className="text-3xl font-bold text-slate-900">{Math.round((gameState.score / 30) * 100)}%</div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <button 
+                            onClick={() => startGame(gameState.currentSectionId)}
+                            className="w-full py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors shadow-lg shadow-red-200"
+                          >
+                            Retry This Section
+                          </button>
+                          <button 
+                            onClick={resetGame}
+                            className="w-full py-3 bg-white text-slate-700 border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-colors"
+                          >
+                            Choose Another Section
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                </AnimatePresence>
+              </main>
+              
+              {/* Footer Credit */}
+              <footer className="mt-12 py-6 text-center border-t border-slate-200/60">
+                 <div className="flex items-center justify-center gap-2 text-slate-400 text-sm font-medium">
+                   <Code size={16} />
+                   <span>Designed & Developed by</span>
+                   <span className="text-slate-900 font-black tracking-wide flex items-center gap-1">TheBoss</span>
+                 </div>
+              </footer>
+            </div>
+          </div>
+        );
+      };
+
+      // --- Mount the App ---
+      const rootElement = document.getElementById('root');
+      if (rootElement) {
+        const root = createRoot(rootElement);
+        root.render(
+          <React.StrictMode>
+            <App />
+          </React.StrictMode>
+        );
+      }
+    </script>
+  </body>
+</html>
